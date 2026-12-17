@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card narrow">
+  <h1>Patient registration</h1>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button>Register</button></form>
+</div>
+{% endblock %}

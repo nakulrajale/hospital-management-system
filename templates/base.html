@@ -1,0 +1,33 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Hospital Management System{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <header>
+    <a class="brand" href="{% url 'dashboard' %}">HMS</a>
+    {% if user.is_authenticated %}
+      <button id="menu-btn" type="button">Menu</button>
+      <nav id="menu">
+        <a href="{% url 'dashboard' %}">Dashboard</a>
+        {% if user.role != "pharmacist" %}<a href="{% url 'appointments' %}">Appointments</a>{% endif %}
+        {% if user.role == "admin" or user.role == "doctor" or user.role == "nurse" %}<a href="{% url 'patients' %}">Patients</a>{% endif %}
+        {% if user.role == "patient" and user.patient %}<a href="{% url 'patient_detail' user.patient.pk %}">My record</a>{% endif %}
+        {% if user.role == "admin" %}<a href="{% url 'staff' %}">Staff</a><a href="{% url 'departments' %}">Departments</a>{% endif %}
+        {% if user.role == "admin" or user.role == "pharmacist" %}<a href="{% url 'pharmacy' %}">Pharmacy</a>{% endif %}
+        <a href="{% url 'schedules' %}">Schedules</a>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Log out</button></form>
+      </nav>
+    {% endif %}
+  </header>
+  <main>
+    {% for message in messages %}<p class="msg {{ message.tags }}">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ patient }}</h1>
+<div class="card">
+  <p>Born: {{ patient.date_of_birth }} | {{ patient.get_gender_display }} | Blood group: {{ patient.blood_group|default:"-" }}</p>
+  <p>Phone: {{ patient.user.phone|default:"-" }} | Address: {{ patient.address|default:"-" }}</p>
+  {% if user.role != "doctor" %}<a href="{% url 'patient_edit' patient.pk %}">Edit details</a>{% endif %}
+</div>
+<h2>Medical records</h2>
+{% if user.role == "doctor" %}<p><a class="btn" href="{% url 'record_new' patient.pk %}">Add record</a></p>{% endif %}
+{% for r in records %}
+<div class="card">
+  <h3>{{ r.diagnosis }}</h3>
+  <p class="muted">{{ r.created_at|date:"d M Y" }}, {{ r.doctor }}</p>
+  <p>{{ r.notes|linebreaksbr }}</p>
+  <ul>{% for p in r.prescriptions.all %}<li>{{ p }}: {{ p.dispensed_at|yesno:"Dispensed,Pending,Pending" }}</li>{% endfor %}</ul>
+  {% if r.doctor.user == user %}<a href="{% url 'record_edit' r.pk %}">Edit record</a> | <a href="{% url 'prescribe' r.pk %}">Add prescription</a>{% endif %}
+</div>
+{% empty %}<p>No records yet.</p>{% endfor %}
+{% endblock %}

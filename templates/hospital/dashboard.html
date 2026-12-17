@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Welcome, {{ user }}</h1>
+<p class="muted">{{ user.get_role_display }} dashboard</p>
+<div class="stats">
+  {% for label, value in stats %}<div class="card"><strong>{{ value }}</strong>{{ label }}</div>{% endfor %}
+</div>
+{% if user.role == "patient" %}<p><a class="btn" href="{% url 'appointment_new' %}">Book appointment</a></p>{% endif %}
+{% if user.role == "pharmacist" %}
+  <p><a class="btn" href="{% url 'pharmacy' %}">Open pharmacy queue</a></p>
+{% else %}
+  <h2>Upcoming appointments</h2>
+  {% include "hospital/_appointments.html" with rows=upcoming %}
+{% endif %}
+{% if shifts %}
+  <h2>My shifts</h2>
+  <ul>{% for s in shifts %}<li>{{ s.get_weekday_display }}: {{ s.start_time|time:"H:i" }} to {{ s.end_time|time:"H:i" }}</li>{% endfor %}</ul>
+{% endif %}
+{% endblock %}

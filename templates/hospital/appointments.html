@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Appointments</h1>
+{% if user.role == "admin" or user.role == "patient" %}<p><a class="btn" href="{% url 'appointment_new' %}">Book appointment</a></p>{% endif %}
+{% include "hospital/_appointments.html" with rows=appointments %}
+{% endblock %}

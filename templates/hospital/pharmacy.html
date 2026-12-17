@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Pharmacy</h1>
+<div class="table-wrap"><table>
+  <tr><th>Patient</th><th>Doctor</th><th>Medicine</th><th>Dosage</th><th>Status</th></tr>
+  {% for p in prescriptions %}
+  <tr><td>{{ p.record.patient }}</td><td>{{ p.record.doctor }}</td><td>{{ p.medicine }}</td><td>{{ p.dosage }}</td>
+    <td>{% if p.dispensed_at %}Dispensed {{ p.dispensed_at|date:"d M" }}
+      {% elif user.role == "pharmacist" %}<form method="post" action="{% url 'dispense' p.pk %}">{% csrf_token %}<button>Dispense</button></form>
+      {% else %}Pending{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="5">No prescriptions.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

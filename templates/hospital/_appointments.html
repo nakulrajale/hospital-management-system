@@ -1,0 +1,22 @@
+<div class="table-wrap">
+<table>
+  <tr><th>Date</th><th>Time</th><th>Patient</th><th>Doctor</th><th>Reason</th><th>Status</th><th>Actions</th></tr>
+  {% for a in rows %}
+  <tr>
+    <td>{{ a.date }}</td><td>{{ a.time|time:"H:i" }}</td><td>{{ a.patient }}</td><td>{{ a.doctor }}</td>
+    <td>{{ a.reason }}</td><td>{{ a.get_status_display }}</td>
+    <td class="actions">
+      {% if a.status == "booked" %}
+        {% if user.role == "admin" or user.role == "patient" %}<a href="{% url 'appointment_edit' a.pk %}">Reschedule</a>{% endif %}
+        {% if user.role == "doctor" %}
+          <form method="post" action="{% url 'appointment_status' a.pk 'completed' %}">{% csrf_token %}<button>Complete</button></form>
+        {% endif %}
+        {% if user.role != "nurse" %}
+          <form method="post" action="{% url 'appointment_status' a.pk 'cancelled' %}" data-confirm="Cancel this appointment?">{% csrf_token %}<button class="danger">Cancel</button></form>
+        {% endif %}
+      {% endif %}
+    </td>
+  </tr>
+  {% empty %}<tr><td colspan="7">No appointments.</td></tr>{% endfor %}
+</table>
+</div>
